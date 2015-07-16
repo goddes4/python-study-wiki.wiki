@@ -28,7 +28,9 @@ task = event_loop.create_task(coro)
 task.add_done_callback(lambda future: print(future)))
 ```
 
-## Future example
+## Future
+###  example : future with run_until_complete()
+* The `run_until_complete()` method uses internally the `add_done_callback()` method to be notified when the future is done.
 ```python
 import asyncio
 
@@ -44,6 +46,30 @@ loop.run_until_complete(future)
 print(future.result())
 loop.close()
 ```
+
+### example : future with run_forever()
+```python
+import asyncio
+
+@asyncio.coroutine
+def slow_operation(future):
+    yield from asyncio.sleep(1)
+    future.set_result('Future is done!')
+
+def got_result(future):
+    print(future.result())
+    loop.stop()
+
+loop = asyncio.get_event_loop()
+future = asyncio.Future()
+asyncio.ensure_future(slow_operation(future))
+future.add_done_callback(got_result)
+try:
+    loop.run_forever()
+finally:
+    loop.close()
+```
+
 
 ## Creating connections
 
