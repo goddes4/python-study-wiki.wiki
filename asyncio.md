@@ -108,7 +108,12 @@ loop.close()
 ![](https://docs.python.org/3.4/_images/tulip_coro.png)
 
 ## Future
-* 
+* cancel() : Cancel the future and schedule callbacks.
+* result() : Return the result this future represents.
+* exception() : Return the exception that was set on this future.
+* add_done_callback(fn) : Add a callback to be run when the future becomes done.
+* set_result(result) : Mark the future done and set its result.
+* set_exception(exception) : Mark the future done and set an exception.
 
 ###  example : future with run_until_complete()
 * The `run_until_complete()` method uses internally the `add_done_callback()` method to be notified when the future is done.
