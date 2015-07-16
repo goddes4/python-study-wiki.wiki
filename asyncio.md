@@ -79,18 +79,17 @@ finally:
 * @asyncio.corutine이 데코레이팅 되어 있다.
 * yield from syntax를 사용한다.
 * coroutine은 2가지 의미로 사용된다.
-  1. coroutine function (@asyncio.coroutine이 데코레이팅된 함수)
-  2. coroutine object (coroutine function을 호출해서 획든된 오브젝트)
+  * coroutine function : @asyncio.coroutine이 데코레이팅된 함수
+  * coroutine object : coroutine function을 호출해서 획든된 오브젝트
 * coroutine 내부에서 할 수 있는 것
-  1. result = yield from future (future가 완료될 때 까지 기다림)
-  2. result = yield from coroutine (다른 coroutine이 결과를 생산할 때 까지 기다림)
-     coroutine expressions은 다른 coroutine 에서 호출되어야 한다.
-  3. return expression (yield from 을 사용해서 기다리고 있는 coroutine에게 결과를 반환한다.)
-  4. raise exception (yield from 을 사용해서 기다리고 있는 coroutine에게 예외를 반환한다.)
+  * `result = yield from future` : future가 완료될 때 까지 기다림
+  * `result = yield from coroutine` : 다른 coroutine이 결과를 생산할 때 까지 기다림. coroutine expressions은 다른 coroutine 에서 호출되어야 한다.
+  * `return expression` : yield from 을 사용해서 기다리고 있는 coroutine에게 결과를 반환한다.
+  * `raise exception` : yield from 을 사용해서 기다리고 있는 coroutine에게 예외를 반환한다.
 * coroutine function은 호출하는 것으로 코드가 실행되지 않고 coroutine object가 반환 된다.
 * connection object 실행 방법
-  1. 다른 coroutine에서 yield from coroutine 호출을 통해
-  2. async() 또는 BaseEventLoop.create_task() 를 통해 
+  * 다른 coroutine에서 yield from coroutine 호출을 통해
+  * async() 또는 BaseEventLoop.create_task() 를 통해 
 * coroutine은 오직 event loop 가 running 상태일 때 실행된다.
 
 ## Debug mode of asyncio
