@@ -32,6 +32,17 @@ task = event_loop.create_task(coro)
 task.add_done_callback(lambda future: print(future)))
 ```
 
+***
+
+# Event loops
+
+## Event loop functions
+* asyncio.get_event_loop()
+* asyncio.set_event_loop(loop)
+* asyncio.new_event_loop()
+
+***
+
 # Tasks and coroutines
 
 ## Coroutine
@@ -107,7 +118,7 @@ loop.close()
 ```
 ![](https://docs.python.org/3.4/_images/tulip_coro.png)
 
-## Future
+## Future (not thread safe)
 * cancel() : Cancel the future and schedule callbacks.
 * result() : Return the result this future represents.
 * exception() : Return the exception that was set on this future.
@@ -116,7 +127,7 @@ loop.close()
 * set_exception(exception) : Mark the future done and set an exception.
 
 ###  example : future with run_until_complete()
-* The `run_until_complete()` method uses internally the `add_done_callback()` method to be notified when the future is done.
+The `run_until_complete()` method uses internally the `add_done_callback()` method to be notified when the future is done.
 ```python
 import asyncio
 
@@ -156,8 +167,132 @@ finally:
     loop.close()
 ```
 
-## Task
+## Task (not thread safe)
+Future 의 서브 클래스로서, event loop에서 coroutine object 의 실행 책임을 진다.
+* event loop 는 한번에 하나의 task 만 실행이 가능하다.
+* task 를 병렬로 실행하려면 다른 쓰레드에서 다른 event loop 로 task 를 실행해야 한다.
+* task가 future가 완료를 기다리는 동안 event loop 는 새로운 task 를 실행한다.
+* task 인스턴스를 직접 생성하지 말고, `async()` 또는 `BaseEventLoop.create_task()` 를 이용한다.
+
+### example : parallel execution of tasks
+```python
+import asyncio
+
+@asyncio.coroutine
+def factorial(name, number):
+    f = 1
+    for i in range(2, number+1):
+        print("Task %s: Compute factorial(%s)..." % (name, i))
+        yield from asyncio.sleep(1)
+        f *= i
+    print("Task %s: factorial(%s) = %s" % (name, number, f))
+
+loop = asyncio.get_event_loop()
+tasks = [
+    asyncio.ensure_future(factorial("A", 2)),
+    asyncio.ensure_future(factorial("B", 3)),
+    asyncio.ensure_future(factorial("C", 4))]
+loop.run_until_complete(asyncio.wait(tasks))
+loop.close()
+```
+## Task functions
+* asyncio.ensure_future(coro_or_future, *, loop=None)
+* asyncio.async(coro_or_future, *, loop=None)
+* asyncio.wait(futures, *, loop=None, timeout=None, return_when=ALL_COMPLETED)
+* asyncio.wait_for(fut, timeout, *, loop=None)
+
+***
+
+# Transports and protocols (low-level API)
+
+## Transports
 * 
+
+## Protocols
+* 
+
+## Protocol examples
+### TCP echo client protocol
+```python
+import asyncio
+
+class EchoClientProtocol(asyncio.Protocol):
+    def __init__(self, message, loop):
+        self.message = message
+        self.loop = loop
+
+    def connection_made(self, transport):
+        transport.write(self.message.encode())
+        print('Data sent: {!r}'.format(self.message))
+
+    def data_received(self, data):
+        print('Data received: {!r}'.format(data.decode()))
+
+    def connection_lost(self, exc):
+        print('The server closed the connection')
+        print('Stop the event lop')
+        self.loop.stop()
+
+loop = asyncio.get_event_loop()
+message = 'Hello World!'
+coro = loop.create_connection(lambda: EchoClientProtocol(message, loop),
+                              '127.0.0.1', 8888)
+loop.run_until_complete(coro)
+loop.run_forever()
+loop.close()
+```
+
+***
+
+# Stream (high-level API)
+
+## Stream functions
+*
+
+## StreamReader
+
+## StreamWriter
+
+## Stream examples
+### TCP echo client using streams
+```python
+import asyncio
+
+@asyncio.coroutine
+def tcp_echo_client(message, loop):
+    reader, writer = yield from asyncio.open_connection('127.0.0.1', 8888,
+                                                        loop=loop)
+
+    print('Send: %r' % message)
+    writer.write(message.encode())
+
+    data = yield from reader.read(100)
+    print('Received: %r' % data.decode())
+
+    print('Close the socket')
+    writer.close()
+
+message = 'Hello World!'
+loop = asyncio.get_event_loop()
+loop.run_until_complete(tcp_echo_client(message, loop))
+loop.close()
+```
+
+***
+
+# Subprocess
+
+***
+
+# Synchronization primitives
+
+***
+
+# Queues
+
+***
+
+# Develop with asyncio
 
 ## Debug mode of asyncio
 * Detect coroutine objects never scheduled
