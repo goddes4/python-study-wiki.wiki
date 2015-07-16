@@ -1,7 +1,7 @@
 # Base Event Loop
 
 ## Run an event loop
-![](https://docs.python.org/3.4/_images/tulip_coro.png)* BaseEventLoop.run_forever() : Run until stop() is called.
+* BaseEventLoop.run_forever() : Run until stop() is called.
 * BaseEventLoop.run_until_complete(coro_or_future) : Run until the Future is done. If the argument is a coroutine object, it is wrapped by async().
 * BaseEventLoop.stop() : Stop running the event loop.
 * BaseEventLoop.close() : Close the event loop. The loop must not be running.
@@ -52,8 +52,64 @@ task.add_done_callback(lambda future: print(future)))
   * async() 또는 BaseEventLoop.create_task() 를 통해 
 * coroutine은 오직 event loop 가 running 상태일 때 실행된다.
 
+### example : hello world coroutine
+```python
+import asyncio
+
+@asyncio.coroutine
+def hello_world():
+    print("Hello World!")
+
+loop = asyncio.get_event_loop()
+# Blocking call which returns when the hello_world() coroutine is done
+loop.run_until_complete(hello_world())
+loop.close()
+```
+
+### example : coroutine displaying the current date
+```python
+import asyncio
+import datetime
+
+@asyncio.coroutine
+def display_date(loop):
+    end_time = loop.time() + 5.0
+    while True:
+        print(datetime.datetime.now())
+        if (loop.time() + 1.0) >= end_time:
+            break
+        yield from asyncio.sleep(1)
+
+loop = asyncio.get_event_loop()
+# Blocking call which returns when the display_date() coroutine is done
+loop.run_until_complete(display_date(loop))
+loop.close()
+```
+
+### example : chain coroutines
+```python
+import asyncio
+
+@asyncio.coroutine
+def compute(x, y):
+    print("Compute %s + %s ..." % (x, y))
+    yield from asyncio.sleep(1.0)
+    return x + y
+
+@asyncio.coroutine
+def print_sum(x, y):
+    result = yield from compute(x, y)
+    print("%s + %s = %s" % (x, y, result))
+
+loop = asyncio.get_event_loop()
+loop.run_until_complete(print_sum(1, 2))
+loop.close()
+```
+![](https://docs.python.org/3.4/_images/tulip_coro.png)
+
 ## Future
 * 
+
 ###  example : future with run_until_complete()
 * The `run_until_complete()` method uses internally the `add_done_callback()` method to be notified when the future is done.
 ```python
