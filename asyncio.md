@@ -1,4 +1,4 @@
-# Base Event Loop
+# 1. Base Event Loop
 
 ## Run an event loop
 * BaseEventLoop.run_forever() : Run until stop() is called.
@@ -53,7 +53,7 @@ task.add_done_callback(lambda future: print(future)))
 
 ***
 
-# Event loops
+# 2. Event loops
 
 ## Event loop functions
 * asyncio.get_event_loop()
@@ -62,7 +62,7 @@ task.add_done_callback(lambda future: print(future)))
 
 ***
 
-# Tasks and coroutines
+# 3. Tasks and coroutines
 
 ## Coroutine
 * 특정 규칙을 따르는 generator이다.
@@ -222,7 +222,7 @@ loop.close()
 
 ***
 
-# Transports and protocols (low-level API)
+# 4. Transports and protocols (low-level API)
 
 ## Transports
 * Transport class 들은 다양한 종류의 통신 채널을 추상화 한다.
@@ -420,7 +420,7 @@ loop.close()
 
 ***
 
-# Stream (high-level API)
+# 5. Stream (high-level API)
 
 ## Stream functions
 * asyncio.open_connection(host=None, port=None, *, loop=None, limit=None, **kwds)¶
@@ -569,7 +569,7 @@ loop.close()
 
 ***
 
-# Subprocess
+# 6. Subprocess
 
 ## Create a subprocess: high-level API using Process
 * asyncio.create_subprocess_exec(*args, stdin=None, stdout=None, stderr=None, loop=None, limit=None, **kwds)
@@ -621,7 +621,7 @@ loop.close()
 
 ***
 
-# Synchronization primitives
+# 7. Synchronization primitives
 
 ## Locks
 
@@ -662,7 +662,7 @@ with (yield from lock):
 
 ***
 
-# Queues
+# 8. Queues
 
 ## Queue
 
@@ -674,7 +674,7 @@ with (yield from lock):
 
 ***
 
-# Develop with asyncio
+# 9. Develop with asyncio
 
 ## Debug mode of asyncio
 * Detect coroutine objects never scheduled
