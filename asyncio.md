@@ -22,15 +22,34 @@
 * BaseEventLoop.call_at(when, callback, *args)
 * BaseEventLoop.time()
 
-## Creating connections
-* 
-
 ## Tasks 
 * BaseEventLoop.create_task(coro)
 ```
 task = event_loop.create_task(coro)
 task.add_done_callback(lambda future: print(future)))
 ```
+
+## Creating connections
+* BaseEventLoop.create_connection(protocol_factory, host=None, port=None, *, ssl=None, family=0, proto=0, flags=0, sock=None, local_addr=None, server_hostname=None)
+* BaseEventLoop.create_server(protocol_factory, host=None, port=None, *, family=socket.AF_UNSPEC, flags=socket.AI_PASSIVE, sock=None, backlog=100, ssl=None, reuse_address=None)
+
+## Watch file descriptors
+* BaseEventLoop.add_reader(fd, callback, *args)
+* BaseEventLoop.remove_reader(fd)
+* BaseEventLoop.add_writer(fd, callback, *args)
+* BaseEventLoop.remove_writer(fd)
+
+## UNIX signals
+* BaseEventLoop.add_signal_handler(signum, callback, *args)
+* BaseEventLoop.remove_signal_handler(sig)
+
+## Executor
+* BaseEventLoop.run_in_executor(executor, callback, *args)
+
+## Error Handling API
+* BaseEventLoop.set_exception_handler(handler)
+* BaseEventLoop.default_exception_handler(context)
+* BaseEventLoop.call_exception_handler(context)
 
 ***
 
