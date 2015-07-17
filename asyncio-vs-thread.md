@@ -1,5 +1,7 @@
 다수의 concurrent task 가 존재 할 때 thread 와 asyncio 의 성능 테스트
-전제 조건 : cpu-bound task 가 아닌 i/o bound task 여야 함 (cpu bound task 라면 multiprocessing 고려)
+전제 조건 : 
+- cpu-bound task 가 아닌 i/o bound task 여야 함
+- cpu bound task 라면 multiprocessing 고려
 
 ```
 task 100개 결과
