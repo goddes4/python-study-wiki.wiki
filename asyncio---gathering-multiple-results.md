@@ -1,6 +1,9 @@
 복수의 task 의 결과를 얻어오는 예제
 - 완료된 순서대로 처리하기
+  - process_as_results_come_in()
 - 모든 task가 완료될 때 까지 기다린 후 결과 한번에 받기
+  - process_once_everything_ready_with_future()
+  - process_once_everything_ready_with_coroutine()
 
 ```python
 import asyncio
