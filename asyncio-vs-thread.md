@@ -22,7 +22,7 @@ task 800개 결과
 - [C10K](https://en.wikipedia.org/wiki/C10k_problem) 문제의 경우 asyncio 가 좋은 솔루션이 될 수 있음.
 - asyncio 의 경우 싱글 쓰레드로 event loop 가 task 를 처리하는 방식.
 - asyncio 는 싱글 쓰레드이기 때문에 task 에 blocking 코드가 있으면 전체적으로 성능 저하가 오기 때문에 모든 코드를 비동기화 시켜야 함. (using `yield from coroutine`)
-- asyncio 의 장점은 비동기식 코드를 동기식 코드처럼 작성 할 수 있어서 코드 가독성도 좋음.
+- asyncio 의 장점은 Coroutine 을 통해 비동기식 코드를 마치 동기식 코드처럼 작성 할 수 있어서 코드 가독성도 좋음.
 - 보통 비동기 호출의 결과를 받기 위해서 callback 을 등록하여 처리 하거나, queue 를 통해서 수신 받아 처리 하는데 이런 코드가 많아 지면 가독성이 저하된다. 이른바 callback hell.
 - 개발자가 직접 I/O Multiplexing (select, poll, epoll, kqueue) 코드를 구현하는 것 난이도가 상당하다
 
