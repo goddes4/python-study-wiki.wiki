@@ -206,10 +206,14 @@ loop.close()
 # Transports and protocols (low-level API)
 
 ## Transports
-* 
+* Transport class 들은 다양한 종류의 통신 채널을 추상화 한다.
+* 일반적으로 사용자가 직접 생성하는 하지 않는다. 대신, BaseEventLoop 의 메소드를 이용한다.
+* TCP, UDP, SSL, subprocess pipe 를 지원한다.
 
 ## Protocols
-* 
+* Protocol class 는 사용자 네트워크 프로토콜을 구현할 base class이다.
+* Protocol class 는 transport 와 연결되어 사용된다.
+* 수신 데이터의 파싱과, 어떤 데이터를 보낼지에 대한 처리를 한다.
 
 ## Protocol examples
 ### TCP echo client protocol
@@ -242,16 +246,174 @@ loop.run_forever()
 loop.close()
 ```
 
+### TCP echo server protocol
+```python
+import asyncio
+
+class EchoServerClientProtocol(asyncio.Protocol):
+    def connection_made(self, transport):
+        peername = transport.get_extra_info('peername')
+        print('Connection from {}'.format(peername))
+        self.transport = transport
+
+    def data_received(self, data):
+        message = data.decode()
+        print('Data received: {!r}'.format(message))
+
+        print('Send: {!r}'.format(message))
+        self.transport.write(data)
+
+        print('Close the client socket')
+        self.transport.close()
+
+loop = asyncio.get_event_loop()
+# Each client connection will create a new protocol instance
+coro = loop.create_server(EchoServerClientProtocol, '127.0.0.1', 8888)
+server = loop.run_until_complete(coro)
+
+# Serve requests until CTRL+c is pressed
+print('Serving on {}'.format(server.sockets[0].getsockname()))
+try:
+    loop.run_forever()
+except KeyboardInterrupt:
+    pass
+
+# Close the server
+server.close()
+loop.run_until_complete(server.wait_closed())
+loop.close()
+```
 ***
+
+### UDP echo client protocol
+```python
+import asyncio
+
+class EchoClientProtocol:
+    def __init__(self, message, loop):
+        self.message = message
+        self.loop = loop
+        self.transport = None
+
+    def connection_made(self, transport):
+        self.transport = transport
+        print('Send:', self.message)
+        self.transport.sendto(self.message.encode())
+
+    def datagram_received(self, data, addr):
+        print("Received:", data.decode())
+
+        print("Close the socket")
+        self.transport.close()
+
+    def error_received(self, exc):
+        print('Error received:', exc)
+
+    def connection_lost(self, exc):
+        print("Socket closed, stop the event loop")
+        loop = asyncio.get_event_loop()
+        loop.stop()
+
+loop = asyncio.get_event_loop()
+message = "Hello World!"
+connect = loop.create_datagram_endpoint(
+    lambda: EchoClientProtocol(message, loop),
+    remote_addr=('127.0.0.1', 9999))
+transport, protocol = loop.run_until_complete(connect)
+loop.run_forever()
+transport.close()
+loop.close()
+```
+
+### UDP echo server protocol
+```python
+import asyncio
+
+class EchoServerProtocol:
+    def connection_made(self, transport):
+        self.transport = transport
+
+    def datagram_received(self, data, addr):
+        message = data.decode()
+        print('Received %r from %s' % (message, addr))
+        print('Send %r to %s' % (message, addr))
+        self.transport.sendto(data, addr)
+
+loop = asyncio.get_event_loop()
+print("Starting UDP server")
+# One protocol instance will be created to serve all client requests
+listen = loop.create_datagram_endpoint(
+    EchoServerProtocol, local_addr=('127.0.0.1', 9999))
+transport, protocol = loop.run_until_complete(listen)
+
+try:
+    loop.run_forever()
+except KeyboardInterrupt:
+    pass
+
+transport.close()
+loop.close()
+```
+
+### Register an open socket to wait for data using a protocol
+```python
+import asyncio
+try:
+    from socket import socketpair
+except ImportError:
+    from asyncio.windows_utils import socketpair
+
+# Create a pair of connected sockets
+rsock, wsock = socketpair()
+loop = asyncio.get_event_loop()
+
+class MyProtocol(asyncio.Protocol):
+    transport = None
+
+    def connection_made(self, transport):
+        self.transport = transport
+
+    def data_received(self, data):
+        print("Received:", data.decode())
+
+        # We are done: close the transport (it will call connection_lost())
+        self.transport.close()
+
+    def connection_lost(self, exc):
+        # The socket has been closed, stop the event loop
+        loop.stop()
+
+# Register the socket to wait for data
+connect_coro = loop.create_connection(MyProtocol, sock=rsock)
+transport, protocol = loop.run_until_complete(connect_coro)
+
+# Simulate the reception of data from the network
+loop.call_soon(wsock.send, 'abc'.encode())
+
+# Run the event loop
+loop.run_forever()
+
+# We are done, close sockets and the event loop
+rsock.close()
+wsock.close()
+loop.close()
+```
 
 # Stream (high-level API)
 
 ## Stream functions
-*
+* asyncio.open_connection(host=None, port=None, *, loop=None, limit=None, **kwds)¶
+* asyncio.start_server(client_connected_cb, host=None, port=None, *, loop=None, limit=None, **kwds)
 
 ## StreamReader
+* read(n=-1)
+* readline()
+* readexactly(n)
 
 ## StreamWriter
+* write(data)
+* writelines(data)
+* write_eof()
 
 ## Stream examples
 ### TCP echo client using streams
@@ -275,6 +437,111 @@ def tcp_echo_client(message, loop):
 message = 'Hello World!'
 loop = asyncio.get_event_loop()
 loop.run_until_complete(tcp_echo_client(message, loop))
+loop.close()
+```
+
+### TCP echo server using streams
+```python
+import asyncio
+
+@asyncio.coroutine
+def handle_echo(reader, writer):
+    data = yield from reader.read(100)
+    message = data.decode()
+    addr = writer.get_extra_info('peername')
+    print("Received %r from %r" % (message, addr))
+
+    print("Send: %r" % message)
+    writer.write(data)
+    yield from writer.drain()
+
+    print("Close the client socket")
+    writer.close()
+
+loop = asyncio.get_event_loop()
+coro = asyncio.start_server(handle_echo, '127.0.0.1', 8888, loop=loop)
+server = loop.run_until_complete(coro)
+
+# Serve requests until CTRL+c is pressed
+print('Serving on {}'.format(server.sockets[0].getsockname()))
+try:
+    loop.run_forever()
+except KeyboardInterrupt:
+    pass
+
+# Close the server
+server.close()
+loop.run_until_complete(server.wait_closed())
+loop.close()
+```
+
+### Get HTTP headers
+```python
+import asyncio
+import urllib.parse
+import sys
+
+@asyncio.coroutine
+def print_http_headers(url):
+    url = urllib.parse.urlsplit(url)
+    if url.scheme == 'https':
+        connect = asyncio.open_connection(url.hostname, 443, ssl=True)
+    else:
+        connect = asyncio.open_connection(url.hostname, 80)
+    reader, writer = yield from connect
+    query = ('HEAD {path} HTTP/1.0\r\n'
+             'Host: {hostname}\r\n'
+             '\r\n').format(path=url.path or '/', hostname=url.hostname)
+    writer.write(query.encode('latin-1'))
+    while True:
+        line = yield from reader.readline()
+        if not line:
+            break
+        line = line.decode('latin1').rstrip()
+        if line:
+            print('HTTP header> %s' % line)
+
+    # Ignore the body, close the socket
+    writer.close()
+
+url = sys.argv[1]
+loop = asyncio.get_event_loop()
+task = asyncio.ensure_future(print_http_headers(url))
+loop.run_until_complete(task)
+loop.close()
+```
+
+### Register an open socket to wait for data using streams
+```python
+import asyncio
+try:
+    from socket import socketpair
+except ImportError:
+    from asyncio.windows_utils import socketpair
+
+@asyncio.coroutine
+def wait_for_data(loop):
+    # Create a pair of connected sockets
+    rsock, wsock = socketpair()
+
+    # Register the open socket to wait for data
+    reader, writer = yield from asyncio.open_connection(sock=rsock, loop=loop)
+
+    # Simulate the reception of data from the network
+    loop.call_soon(wsock.send, 'abc'.encode())
+
+    # Wait for data
+    data = yield from reader.read(100)
+
+    # Got data, we are done: close the socket
+    print("Received:", data.decode())
+    writer.close()
+
+    # Close the second socket
+    wsock.close()
+
+loop = asyncio.get_event_loop()
+loop.run_until_complete(wait_for_data(loop))
 loop.close()
 ```
 
