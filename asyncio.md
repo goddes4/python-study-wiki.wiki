@@ -283,7 +283,6 @@ server.close()
 loop.run_until_complete(server.wait_closed())
 loop.close()
 ```
-***
 
 ### UDP echo client protocol
 ```python
@@ -398,6 +397,8 @@ rsock.close()
 wsock.close()
 loop.close()
 ```
+
+***
 
 # Stream (high-level API)
 
