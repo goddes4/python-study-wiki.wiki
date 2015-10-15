@@ -13,28 +13,31 @@
 
 분산 애플리케이션(Distributed Application)은 거대한 하나의 애플리케이션(Monolithic Application) 보다 변화에 대응하기 쉽다.
 
-<br><br><br>
+<br>
 
 ## 노드간 연결 방식
  - 한 프로세스의 두 쓰레드
  - 한 시스템의 두 프로세스
  - 네트워크상의 두 시스템
 
-***
-<br><br><br>
+<br>
 
 ## Messaging Pattern
  - Request-Reply Pattern
  - Publish/Subscribe pattern
  - Pipeline Pattern
 
-<br><br><br>
+![](http://image.slidesharecdn.com/europycon2011-zeromq-110718161938-phpapp02/95/europycon2011-implementing-distributed-application-using-zeromq-49-728.jpg?cb=1311006700)
+
+<br>
 
 ## Device
 ### Queue 
 ![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/Queue.png)
 ### Forwarder
+![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/forwarder.png)
 ### Streamer
+![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/streamer.png)
 
 ## Installation in python
 ```sh
@@ -62,7 +65,7 @@ zmq 소켓은 context 를 통해 생성할 수 있다.
 socket = context.socket(zmq.REP)
 ```
 
-<br><br><br>
+<br>
 
 ## Example
 
@@ -111,6 +114,9 @@ while True:
 
 ![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/pubsub.png)
 
+#### 특징
+ - PUB socket의 경우 연결된 SUB가 없는 경우 메시지는 버려진다.
+
 ![](https://github.com/imatix/zguide/raw/master/images/fig4.png)
 
 SUB 의 경우 반드시 setsockopt() 를 사용하여 subscription 을 설정해야 한다.<br>
@@ -158,6 +164,9 @@ while True:
 ### PULL/PUSH (Pipeline 패턴)
 
 ![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/pushpull.png)
+#### 특징
+ - PUSH socket 은 연결이 존재하지 않을 때 send() 하기 되면 연결 될 때 까지 블록 된다.
+ - 전달된 메시지는 연결된 socket 에 round robin 된다.
 
 ![](https://github.com/imatix/zguide/raw/master/images/fig5.png)
 
