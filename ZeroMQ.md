@@ -285,3 +285,8 @@ for task_nbr in range(100):
 tend = time.time()
 print("Total elapsed time: %d msec" % ((tend-tstart)*1000))
 ```
+
+## 참고자료
+- [Euro PyCON 2011 발표자료](http://www.slideshare.net/fcrippa/europycon2011-implementing-distributed-application-using-zeromq)
+- [zeromq 한글 번역](http://kr.zeromq.org/guide:start#top)
+- [파이썬 zeromq 가이드](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/index.html)
