@@ -72,10 +72,22 @@ while True:
     time.sleep(3)
 ```
 
-### Pub/Sub
-SUB 의 경우 반드시 setsockopt() 를 사용하여 subscription 을 설정해야 한다.
+===
 
+### Pub/Sub
 ![](https://github.com/imatix/zguide/raw/master/images/fig4.png)
+
+SUB 의 경우 반드시 setsockopt() 를 사용하여 subscription 을 설정해야 한다.<br>
+SUB/PUB 어느곳에서 연결(connect)하든, 바인드(bind) 하든 문제는 되지 않으나, 만약 SUB 소켓을 먼저 바인드(bind) 하고 나중에 PUB 소켓을 연결(connect)하면 SUB 소켓은 오래된 메시지를 받을 수 없게 된다.<br>
+그러므로 가능하면 PUB은 바인드(bind), SUB 은 연결(connect) 하는것이 가장 좋다.
+
+Publisher 가 바인딩 후 즉시 메시지를 전송하면, Subscriber 는 데이터를 수신 못할 가능성이 있습니다. <br>
+이를 위해서 Subscriber 가 연결하고 준비되기까지 데이터를 발송하지 않도록 동기화 하는 방법을 제공한다.
+
+ØMQ의 PUB-SUB Pattern 특징
+ - 하나의 Subscriber 는 한 개 이상의 Publisher 에 연결할 수 있다.
+ - Subscriber 가 없다면 모든 Publisher 의 메시지는 유실 된다.
+ - Subscriber 에서만 메시지 필터링이 가능하다.
 
 #### Publisher
 3 초에 한번 메시지 전송
@@ -105,4 +117,117 @@ while True:
     print(socket.recv_string())
 ```
 
+===
+
+### PULL/PUSH (Pipeline 패턴)
+![](https://github.com/imatix/zguide/raw/master/images/fig5.png)
+
+PUSH, PULL의 bind, connect 는 상황에 따라 유용한 패턴이 있다. <br>
+PUSH - bind, PULL - connect 의 경우는 동시 처리를 위한 Worker 패턴에 적합
+PUSH - connect, PULL - bind 의 경우 처리 데이터를 한곳으로 집중 시켜 모을 때 좋음
+
+#### Parallel task ventilator 
+3 초에 한번 메시지 전송
+```python
+import zmq
+import random
+import time
+
+context = zmq.Context()
+sender = context.socket(zmq.PUSH)
+sender.bind('tcp://127.0.0.1:10102')
+
+sink = context.socket(zmq.PUSH)
+sink.connect('tcp://127.0.0.1:10103')
+
+print("Press Enter when the workers are ready: ")
+_ = input()
+print("Sending tasks to workers")
+
+# The first message is "0" and signals start of batch
+sink.send(b'0')
+
+# Initialize random number generator
+random.seed()
+
+# Send 100 tasks
+total_msec = 0
+
+for task_nbr in range(100):
+    # Random workload from 1 to 100 msecs
+    workload = random.randint(1, 100)
+    total_msec += workload
+
+    sender.send_string(u'%i' % workload)
+    print(i)
+
+print("Total expected cost: %s msec" % total_msec)
+
+# Give 0MQ time to deliver
+time.sleep(1)
+```
+
+#### Parallel task worker
+```python
+import sys
+import time
+import zmq
+
+context = zmq.Context()
+
+# Socket to receive messages on
+receiver = context.socket(zmq.PULL)
+receiver.connect("tcp://localhost:10102")
+
+# Socket to send messages to
+sender = context.socket(zmq.PUSH)
+sender.connect("tcp://localhost:10103")
+
+# Process tasks forever
+while True:
+    s = receiver.recv()
+
+    # Simple progress indicator for the viewer
+    sys.stdout.write('.')
+    sys.stdout.flush()
+
+    # Do the work
+    time.sleep(int(s)*0.001)
+
+    # Send results to sink
+    sender.send(b'')
+```
+
+#### Parallel task sink
+```python
+import sys
+import time
+import zmq
+
+context = zmq.Context()
+
+# Socket to receive messages on
+receiver = context.socket(zmq.PULL)
+receiver.bind("tcp://127.0.0.1:10103")
+
+# Wait for start of batch
+s = receiver.recv()
+
+# Start our clock now
+tstart = time.time()
+
+# Process 100 confirmations
+total_msec = 0
+for task_nbr in range(100):
+    s = receiver.recv()
+    if task_nbr % 10 == 0:
+        sys.stdout.write(':')
+    else:
+        sys.stdout.write('.')
+    sys.stdout.flush()
+
+# Calculate and report duration of batch
+tend = time.time()
+print("Total elapsed time: %d msec" % ((tend-tstart)*1000))
+```
 
