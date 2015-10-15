@@ -11,12 +11,12 @@
  - 자동으로 재 연결 시도 (어떤 순서로도 구성요소를 시작 할 수 있음) <br>
    언제든지 네트워크에 참여하고 떠날 수 있는 서비스 지향 아키텍처(SOA)를 만들수 있다.
 
+분산 애플리케이션(Distributed Application)은 거대한 하나의 애플리케이션(Monolithic Application) 보다 변화에 대응하기 쉽다.
+
 ## 노드간 연결 방식
  - 한 프로세스의 두 쓰레드
  - 한 시스템의 두 프로세스
  - 네트워크상의 두 시스템
-
-분산 애플리케이션(Distributed Application)은 거대한 하나의 애플리케이션(Monolithic Application) 보다 변화에 대응하기 쉽다.
 
 ## Messaging Pattern
  - Request-Reply Pattern
