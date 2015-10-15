@@ -13,15 +13,30 @@
 
 분산 애플리케이션(Distributed Application)은 거대한 하나의 애플리케이션(Monolithic Application) 보다 변화에 대응하기 쉽다.
 
+***
+<br><br><br>
+
 ## 노드간 연결 방식
  - 한 프로세스의 두 쓰레드
  - 한 시스템의 두 프로세스
  - 네트워크상의 두 시스템
 
+***
+<br><br><br>
+
 ## Messaging Pattern
  - Request-Reply Pattern
  - Publish/Subscribe pattern
  - Pipeline Pattern
+
+***
+<br><br><br>
+
+## Device
+### Queue 
+![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/Queue.png)
+### Forwarder
+### Streamer
 
 ## Installation in python
 ```sh
@@ -49,16 +64,21 @@ zmq 소켓은 context 를 통해 생성할 수 있다.
 socket = context.socket(zmq.REP)
 ```
 
+***
+<br><br><br>
+
 ## Example
 
-### REQ/REP ###
+### REQ/REP
 
-특징
+![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/reqrep.png)
+#### 특징
  - REQ socket 은 많은 서버에 연결(connect) 할 수 있다.
  - REQ 의 send() 는 응답이 올 때 까지 block 된다.
  - REP 의 recv() 는 요청이 수신 될 때 까지 block 된다.
 
 ![](https://github.com/imatix/zguide/raw/master/images/fig2.png)
+
 #### Replay
 메시지 응답
 ```python
@@ -91,6 +111,9 @@ while True:
 ===
 
 ### Pub/Sub
+
+![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/pubsub.png)
+
 ![](https://github.com/imatix/zguide/raw/master/images/fig4.png)
 
 SUB 의 경우 반드시 setsockopt() 를 사용하여 subscription 을 설정해야 한다.<br>
@@ -136,6 +159,9 @@ while True:
 ===
 
 ### PULL/PUSH (Pipeline 패턴)
+
+![](http://learning-0mq-with-pyzmq.readthedocs.org/en/latest/_images/pushpull.png)
+
 ![](https://github.com/imatix/zguide/raw/master/images/fig5.png)
 
 - Worker는 ventilator에 PULL로 연결(connect)되어 있고, sink와는 PUSH로 연결(Connect) 되어 있다.
@@ -146,7 +172,7 @@ while True:
 - Sink의 PULL 소켓은 균등하게 Worker로 부터 결과를 수집한다. (fair-queuing)
 
 PUSH, PULL의 bind, connect 는 상황에 따라 유용한 패턴이 있다. <br>
-- PUSH - bind, PULL - connect 의 경우는 동시 처리를 위한 Worker 패턴에 적합 <br>
+- PUSH - bind, PULL - connect 의 경우는 동시 처리를 위한 Producer-Consumer 패턴에 적합 <br>
 - PUSH - connect, PULL - bind 의 경우 처리 데이터를 한곳으로 집중 시켜 모을 때 좋음
 
 #### Parallel task ventilator 
