@@ -51,7 +51,13 @@ socket = context.socket(zmq.REP)
 
 ## Example
 
-### REQ/REP
+### REQ/REP ###
+
+특징
+ - REQ socket 은 많은 서버에 연결(connect) 할 수 있다.
+ - REQ 의 send() 는 응답이 올 때 까지 block 된다.
+ - REP 의 recv() 는 요청이 수신 될 때 까지 block 된다.
+
 ![](https://github.com/imatix/zguide/raw/master/images/fig2.png)
 #### Replay
 메시지 응답
