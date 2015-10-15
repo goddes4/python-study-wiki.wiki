@@ -1,17 +1,25 @@
 ## 특징
  - 임베디드 네트워킹 라이브러리 (ActiveMQ or RabbitMQ 같은 메시징 브로커가 존재하지 않음)
  - 사용자에 익숙한 Socket Style API로 디자인된 라이브러리
- - 메시지 수신이 가능하지 않을 때는 Queuing 될 수 있다
+ - 메시지 수신이 가능하지 않을 때는 Queuing 될 수 있다 (over-full 큐에 대한 정책은 메시징 패턴에 따라 결정)
  - 많은 노력 없이도 복잡한 통신 시스템을 설계할 수 있도록 해주는 메시징 라이브러리
  - 분산 또는 동시성 애플리케이션에서 유용하다
  - 라우팅이 가능한 메일박스다
+ - lock-free (lock, semaphores 대기가 필요하지 않음)
+ - 자동으로 재 연결 시도 (어떤 순서로도 구성요소를 시작 할 수 있음) <br>
+   언제든지 네트워크에 참여하고 떠날 수 있는 서비스 지향 아키텍처(SOA)를 만들수 있다.
+
+## 노드간 연결 방식
+ - 한 프로세스의 두 쓰레드
+ - 한 시스템의 두 프로세스
+ - 네트워크상의 두 시스템
 
 분산 애플리케이션(Distributed Application)은 거대한 하나의 애플리케이션(Monolithic Application) 보다 변화에 대응하기 쉽다.
 
 ## Messaging Pattern
  - Request-Reply Pattern
  - Publish/Subscribe pattern
- - 
+ - Pipeline Pattern
 
 ## Installation in python
 ```sh
@@ -122,9 +130,16 @@ while True:
 ### PULL/PUSH (Pipeline 패턴)
 ![](https://github.com/imatix/zguide/raw/master/images/fig5.png)
 
+- Worker는 ventilator에 PULL로 연결(connect)되어 있고, sink와는 PUSH로 연결(Connect) 되어 있다.
+이것은 Worker 는 임의로 추가 할 수 있다는 것을 의미한다. <br>
+만약 worker 가 바인딩(bind) 되어 있다면 worker 가 추가 될 때마다 매번 ventilator와 sink에 더 많은 소켓이 필요하다.
+이 구조에서 ventilator와 sink 는 stable part, worker는 dynamic part 라 부른다. <br>
+- ventilator의 PUSH 소켓은 균등하게 Worker에 작업을 분배한다. (load-balancing)
+- Sink의 PULL 소켓은 균등하게 Worker로 부터 결과를 수집한다. (fair-queuing)
+
 PUSH, PULL의 bind, connect 는 상황에 따라 유용한 패턴이 있다. <br>
-PUSH - bind, PULL - connect 의 경우는 동시 처리를 위한 Worker 패턴에 적합
-PUSH - connect, PULL - bind 의 경우 처리 데이터를 한곳으로 집중 시켜 모을 때 좋음
+- PUSH - bind, PULL - connect 의 경우는 동시 처리를 위한 Worker 패턴에 적합 <br>
+- PUSH - connect, PULL - bind 의 경우 처리 데이터를 한곳으로 집중 시켜 모을 때 좋음
 
 #### Parallel task ventilator 
 3 초에 한번 메시지 전송
@@ -230,4 +245,3 @@ for task_nbr in range(100):
 tend = time.time()
 print("Total elapsed time: %d msec" % ((tend-tstart)*1000))
 ```
-
