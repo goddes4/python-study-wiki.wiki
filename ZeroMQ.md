@@ -13,7 +13,6 @@
 
 분산 애플리케이션(Distributed Application)은 거대한 하나의 애플리케이션(Monolithic Application) 보다 변화에 대응하기 쉽다.
 
-***
 <br><br><br>
 
 ## 노드간 연결 방식
@@ -29,7 +28,6 @@
  - Publish/Subscribe pattern
  - Pipeline Pattern
 
-***
 <br><br><br>
 
 ## Device
@@ -64,7 +62,6 @@ zmq 소켓은 context 를 통해 생성할 수 있다.
 socket = context.socket(zmq.REP)
 ```
 
-***
 <br><br><br>
 
 ## Example
