@@ -4,7 +4,7 @@ put() 을 하더라도 get() 이 되지 않음
 
 1. uwsgi process 수가 2이상일 경우 <br>
  `# uwsgi --http-socket :8081 -w wsgi:app --process 2 --master  --catch-exceptions`
-2. uwsgi process 수가 1이더라도 max-request 에 의해 일정 이상 Respawn 될 경우 (30회 ?)
+2. uwsgi process 수가 1이더라도 max-request 에 의해 일정 이상 Respawn 될 경우 (30회 ?) <br>
  `# uwsgi --http-socket :8081 -w wsgi:app --process 1 --master  --catch-exceptions --max-request=3`
 
 
