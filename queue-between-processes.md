@@ -1,0 +1,94 @@
+### Process 간 Queue 통신 문제
+put() 을 하더라도 get() 이 되지 않음
+
+1. uwsgi process 수가 2이상일 경우
+2. uwsgi process 수가 1이더라도 max-request 에 의해 일정 이상 Respawn 될 경우 (30회 ?)
+
+
+wsgi.py
+```py
+from test_web import main, app
+
+main()
+```
+
+test_web.py
+```py
+
+import os
+import time
+
+from multiprocessing import Process, Queue
+from flask import Flask
+
+from sub.process import other_process
+
+
+app = Flask(__name__)
+tx_seq = 0
+
+
+@app.route("/")
+def index():
+    global tx_seq
+    tx_seq += 1
+    other_process.queue_put(("MSG - pid : {}, seq : {}".format(os.getpid(), tx_seq), "WEB_API"))
+    print("PUT - pid : {}, seq : {}".format(os.getpid(), tx_seq))
+    return "hello"
+
+
+def main():
+    other_process.init_process()
+	
+```
+
+sub/process/other_process.py
+```py
+
+import os
+import time
+
+from threading import Thread
+from multiprocessing import Process, Queue
+
+msg_queue = Queue()
+
+
+def queue_put(msg):
+    msg_queue.put(msg)
+    msg_queue.put('STOP')
+
+
+def background(queue, source):
+    seq = 0
+    while True:
+        try:
+            queue_put(("MSG - pid : {}, seq : {}".format(os.getpid(), seq), source))
+            seq += 1
+            time.sleep(5)
+        except Exception as e:
+            print(e)
+
+
+def consumer(queue):
+    print("CONSUMER - PID : ", os.getpid())
+    t = Thread(target=background, args=(msg_queue, 'by Thread', )).start()
+
+    while True:
+        try:
+            for msg, source in iter(queue.get, 'STOP'):
+                print('===> recv pid : {}, '.format(os.getpid()), msg, ", ", source)
+        except Exception as e:
+            print(e)
+
+
+def init_process():
+    p1 = Process(target=consumer, args=(msg_queue,))
+    p1.daemon = True
+    p1.start()
+
+    p2 = Process(target=background, args=(msg_queue, 'by Process', ))
+    p2.daemon = True
+    p2.start()
+	
+```
