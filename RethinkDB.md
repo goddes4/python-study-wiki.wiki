@@ -1,3 +1,5 @@
+## Install and Run
+
 ### Install the server (Ubuntu)
 ```sh
 source /etc/lsb-release && echo "deb http://download.rethinkdb.com/apt $DISTRIB_CODENAME main" | sudo tee /etc/apt/sources.list.d/rethinkdb.list
@@ -51,4 +53,169 @@ $ rethinkdb --join IP_OF_FIRST_MACHINE:29015 --bind all
 * --port-offset 1 : 단일 물리 서버에서 다중 인스턴스를 실행할 경우 포트가 겹치지 않기 위해 증가하는 포트 값
 * --directory rethinkdb_data2 : rethinkdb 가 사용할 디렉토리 지정 (다른 인스턴스와 겹치면 안됨)
 * --join localhost:29015 : 새로운 인스턴스가 합류를 시도할 기존 인스턴스 주소
+
+
+***
+
+## RethinkDB Guide in python
+
+### Import the driver
+```py
+import rethinkdb as r
+```
+
+### Open a connection
+```py
+conn = r.connect('localhost', 28015, db='test')
+```
+
+### Create a new table
+```py
+r.db("test").table_create('authors').run(conn)
+```
+The result will be:
+```sh
+{
+    "config_changes": [
+        <table configuration data>
+    ],
+    "tables_created": 1
+}
+```
+
+### Insert data
+```py
+r.table("authors").insert([
+    { "name": "William Adama", "tv_show": "Battlestar Galactica",
+      "posts": [
+        {"title": "Decommissioning speech", "content": "The Cylon War is long over..."},
+        {"title": "We are at war", "content": "Moments ago, this ship received..."},
+        {"title": "The new Earth", "content": "The discoveries of the past few days..."}
+      ]
+    },
+    { "name": "Laura Roslin", "tv_show": "Battlestar Galactica",
+      "posts": [
+        {"title": "The oath of office", "content": "I, Laura Roslin, ..."},
+        {"title": "They look like us", "content": "The Cylons have the ability..."}
+      ]
+    },
+    { "name": "Jean-Luc Picard", "tv_show": "Star Trek TNG",
+      "posts": [
+        {"title": "Civil rights", "content": "There are some words I've known since..."}
+      ]
+    }
+]).run(conn)
+```
+The result will be:
+```sh
+{
+    "unchanged": 0,
+    "skipped": 0,
+    "replaced": 0,
+    "inserted": 3,
+    "generated_keys": [
+        "7644aaf2-9928-4231-aa68-4e65e31bf219",
+        "064058b6-cea9-4117-b92d-c911027a725a",
+        "543ad9c8-1744-4001-bb5e-450b2565d02c"
+    ],
+    "errors": 0,
+    "deleted": 0
+}
+```
+
+### Retrieve documents
+##### All documents in a table
+```py
+cursor = r.table("authors").run()
+for document in cursor:
+    print(document)
+```
+##### Filter documents based on a condition
+```py
+cursor = r.table("authors").filter(r.row["name"] == "William Adama").run()
+for document in cursor:
+    print(document)
+```
+##### Retrieve documents by primary key
+This way we can retrieve the document directly without iterating through a cursor.
+```py
+r.db('test').table('authors').get('7644aaf2-9928-4231-aa68-4e65e31bf219').run()
+```
+
+### Realtime feeds
+```py
+cursor = r.table("authors").changes().run()
+for document in cursor:
+    print(document)
+```
+The code above will print the following messages in the second terminal:
+```sh
+{
+  "new_val": {
+    "id": "1d854219-85c6-4e6c-8259-dbda0ab386d4",
+    "name": "Laura Roslin",
+    "posts": [...],
+    "tv_show": "Battlestar Galactica",
+    "type": "fictional"
+  },
+  "old_val": {
+    "id": "1d854219-85c6-4e6c-8259-dbda0ab386d4",
+    "name": "Laura Roslin",
+    "posts": [...],
+    "tv_show": "Battlestar Galactica"
+  }
+}
+```
+
+### Update documents
+##### All documents in a table
+```py
+r.table("authors").update({"type": "fictional"}).run()
+```
+The result will be:
+```sh
+{
+    "unchanged": 0,
+    "skipped": 0,
+    "replaced": 3,
+    "inserted": 0,
+    "errors": 0,
+    "deleted":0
+}
+```
+##### All documents in a table
+```py
+r.table("authors").
+    filter(r.row['name'] == "William Adama").
+    update({"rank": "Admiral"}).run()
+```
+The result will be:
+```sh
+{
+    "unchanged": 0,
+    "skipped": 0,
+    "replaced": 1,
+    "inserted": 0,
+    "errors": 0,
+    "deleted": 0
+}
+```
+
+### Delete documents
+```py
+r.table("authors").
+    filter( r.row["posts"].count() < 3 ).
+    delete().run()
+```
+The result will be:
+```sh
+{
+    "unchanged": 0,
+    "skipped": 0,
+    "replaced": 0,
+    "inserted": 0,
+    "errors": 0,
+    "deleted": 2
+}
+```
 
