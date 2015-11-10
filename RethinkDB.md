@@ -168,7 +168,7 @@ The code above will print the following messages in the second terminal:
 ```
 
 ### Update documents
-##### All documents in a table
+##### Updating All documents in a table
 ```py
 r.table("authors").update({"type": "fictional"}).run()
 ```
@@ -183,7 +183,7 @@ The result will be:
     "deleted":0
 }
 ```
-##### All documents in a table
+##### Updating William Adama's record
 ```py
 r.table("authors").
     filter(r.row['name'] == "William Adama").
@@ -218,4 +218,3 @@ The result will be:
     "deleted": 2
 }
 ```
-
