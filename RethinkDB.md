@@ -1,5 +1,15 @@
 ## When is RethinkDB a good choice?
 RethinkDB is a great choice when your applications could benefit from realtime feeds to your data.
+- Collaborative web and mobile apps
+- Streaming analytics apps
+- Multiplayer games
+- Realtime marketplaces
+- Connected devices
+
+## When is RethinkDB not a good choice?
+- RethinkDB is not a good choice if you need full ACID support or strong schema enforcement—in this case you are better off using a relational database such as MySQL or PostgreSQL.
+- If you are doing deep, computationally-intensive analytics you are better off using a system like Hadoop or a column-oriented store like Vertica.
+- In some cases RethinkDB trades off write availability in favor of data consistency. If high write availability is critical and you don’t mind dealing with conflicts you may be better off with a Dynamo-style system like Riak.
 
 ## Install and Run
 
