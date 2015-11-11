@@ -1,3 +1,6 @@
+## When is RethinkDB a good choice?
+RethinkDB is a great choice when your applications could benefit from realtime feeds to your data.
+
 ## Install and Run
 
 ### Install the server (Ubuntu)
