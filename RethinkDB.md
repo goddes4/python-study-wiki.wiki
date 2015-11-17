@@ -89,13 +89,13 @@ or
 r.connect(db='taeyo_db').repl()
 ```
 
-### Manipulating databases
+### Manipulating databases ###
 ```py
 r.db_create('taeyo_db').run(conn)
 r.db_drop('taeyo_db').run(conn)
 r.db_list().run(conn)
 
-### Manipulating tables
+### Manipulating tables ###
 ```py
 r.db("taeyo_db").table_create('authors').run(conn)
 r.db("taeyo_db").table_drop('authors').run(conn)
