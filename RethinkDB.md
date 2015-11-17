@@ -79,12 +79,33 @@ import rethinkdb as r
 
 ### Open a connection
 ```py
-conn = r.connect('localhost', 28015, db='test')
+conn = r.connect('localhost', 28015)
+conn.use('taeyo_db')
 ```
 
-### Create a new table
+or
+
 ```py
-r.db("test").table_create('authors').run(conn)
+r.connect(db='taeyo_db').repl()
+```
+
+### Manipulating databases
+```py
+r.db_create('taeyo_db').run(conn)
+r.db_drop('taeyo_db').run(conn)
+r.db_list().run(conn)
+
+### Manipulating tables
+```py
+r.db("taeyo_db").table_create('authors').run(conn)
+r.db("taeyo_db").table_drop('authors').run(conn)
+r.db("taeyo_db").table_list().run(conn)
+
+r.table('authors').index_create('post_id').run(conn)
+r.table('authors').index_drop('post_id').run(conn)
+r.table('authors').index_list().run(conn)
+r.table('authors').index_rename('post_id', 'message_id').run(conn)
+r.table('authors').index_status().run(conn)
 ```
 The result will be:
 ```sh
