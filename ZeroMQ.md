@@ -13,6 +13,16 @@
 
 분산 애플리케이션(Distributed Application)은 거대한 하나의 애플리케이션(Monolithic Application) 보다 변화에 대응하기 쉽다.
 
+```
+server 가 bind() 하지 않은 상태에서 client 가 connect() 하고 메시지를 송신하더라도 queuing 후에 처리된다.
+(메시지 전송 이후에 close() or disconnect() 하더라도 나중에 서버가 bind() 이후에 데이터가 전달됨)
+
+(connect)(3)PUSH-PULL(1)(bind)
+PUSH-1 에서 3번 전송, PUSH-2 에서 3번 전송, 서버 bind() 순으로 진행 할 때 메시지는 PUSH-1, PUSH-2 한번씩 번갈아 처리한다.
+
+(connect)(1)PUSH-PULL(3)(bind)
+3개의 PULL 에서 동시에 recv() 대기중인 상태에서 PUSH 에서 전송하게 되면 3중 한개의 PULL만 메시지를 수신한다.
+```
 <br>
 
 ## 노드간 연결 방식
