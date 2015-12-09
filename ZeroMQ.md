@@ -380,6 +380,11 @@ while True:
         # process weather update
 ```
 
+## 그밖에 메시지 패턴
+![](https://github.com/imatix/zguide/raw/master/images/fig15.png)
+![](https://github.com/imatix/zguide/raw/master/images/fig17.png)
+![](https://github.com/imatix/zguide/raw/master/images/fig18.png)
+
 
 ## 참고자료
 - [Euro PyCON 2011 발표자료](http://www.slideshare.net/fcrippa/europycon2011-implementing-distributed-application-using-zeromq)
