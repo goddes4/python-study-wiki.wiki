@@ -297,6 +297,12 @@ tend = time.time()
 print("Total elapsed time: %d msec" % ((tend-tstart)*1000))
 ```
 
+## context.term() 을 호출 하기 전에 체크 사항
+ - 열려있는 소켓이 있다면 Blocking (LINGER : 0 시에도 Blocking)
+ - 소켓이 Close() 상태더라도 send() 가 처리 되기 전까지 Blocking (LINGER : 0 적용시 예외)
+ - 즉 데이터 전송이 완료된 이후에 소켓 종료, Context 종료 순으로 진행되어야 함. 데이터 전송과 상관없이 종료 하고 싶으면 LINGER zero 옵션 적용
+
+
 ## 참고자료
 - [Euro PyCON 2011 발표자료](http://www.slideshare.net/fcrippa/europycon2011-implementing-distributed-application-using-zeromq)
 - [zeromq 한글 번역](http://kr.zeromq.org/guide:start#top)
