@@ -302,6 +302,84 @@ print("Total elapsed time: %d msec" % ((tend-tstart)*1000))
  - 소켓이 Close() 상태더라도 send() 가 처리 되기 전까지 Blocking (LINGER : 0 적용시 예외)
  - 즉 데이터 전송이 완료된 이후에 소켓 종료, Context 종료 순으로 진행되어야 함. 데이터 전송과 상관없이 종료 하고 싶으면 LINGER zero 옵션 적용
 
+## Handling Multiple Sockets
+### This version uses a simple recv loop
+```py
+import zmq
+import time
+
+# Prepare our context and sockets
+context = zmq.Context()
+
+# Connect to task ventilator
+receiver = context.socket(zmq.PULL)
+receiver.connect("tcp://localhost:5557")
+
+# Connect to weather server
+subscriber = context.socket(zmq.SUB)
+subscriber.connect("tcp://localhost:5556")
+subscriber.setsockopt(zmq.SUBSCRIBE, b"10001")
+
+# Process messages from both sockets
+# We prioritize traffic from the task ventilator
+while True:
+
+    # Process any waiting tasks
+    while True:
+        try:
+            msg = receiver.recv(zmq.DONTWAIT)
+        except zmq.Again:
+            break
+        # process task
+
+    # Process any waiting weather updates
+    while True:
+        try:
+            msg = subscriber.recv(zmq.DONTWAIT)
+        except zmq.Again:
+            break
+        # process weather update
+
+    # No activity, so sleep for 1 msec
+    time.sleep(0.001)
+```
+### This version uses zmq.Poller()
+```py
+import zmq
+
+# Prepare our context and sockets
+context = zmq.Context()
+
+# Connect to task ventilator
+receiver = context.socket(zmq.PULL)
+receiver.connect("tcp://localhost:5557")
+
+# Connect to weather server
+subscriber = context.socket(zmq.SUB)
+subscriber.connect("tcp://localhost:5556")
+subscriber.setsockopt(zmq.SUBSCRIBE, b"10001")
+
+# Initialize poll set
+poller = zmq.Poller()
+poller.register(receiver, zmq.POLLIN)
+poller.register(subscriber, zmq.POLLIN)
+
+# Process messages from both sockets
+while True:
+    try:
+        socks = dict(poller.poll())
+    except KeyboardInterrupt:
+        break
+
+    if receiver in socks:
+        message = receiver.recv()
+        # process task
+
+    if subscriber in socks:
+        message = subscriber.recv()
+        # process weather update
+```
+
 
 ## 참고자료
 - [Euro PyCON 2011 발표자료](http://www.slideshare.net/fcrippa/europycon2011-implementing-distributed-application-using-zeromq)
