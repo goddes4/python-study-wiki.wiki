@@ -192,6 +192,9 @@ PUSH, PULL의 bind, connect 는 상황에 따라 유용한 패턴이 있다. <br
 - PUSH - bind, PULL - connect 의 경우는 동시 처리를 위한 Producer-Consumer 패턴에 적합 <br>
 - PUSH - connect, PULL - bind 의 경우 처리 데이터를 한곳으로 집중 시켜 모을 때 좋음
 
+Parallel Pipeline with Kill Signaling<br>
+![](https://github.com/imatix/zguide/raw/master/images/fig19.png)
+
 #### Parallel task ventilator 
 3 초에 한번 메시지 전송
 ```python
@@ -381,15 +384,19 @@ while True:
 ```
 
 ## 그밖에 메시지 패턴
-### Extended Pub-Sub
+#### Small-Scale Pub-Sub Network
 ![](https://github.com/imatix/zguide/raw/master/images/fig12.png)
+#### Extended Pub-Sub
 ![](https://github.com/imatix/zguide/raw/master/images/fig13.png)
-### Extended Request-Reply
+#### Request Distribution
 ![](https://github.com/imatix/zguide/raw/master/images/fig15.png)
+#### Extended Request-Reply
 ![](https://github.com/imatix/zguide/raw/master/images/fig17.png)
-### Pub-Sub Forwarder Proxy
+#### Pub-Sub Forwarder Proxy
 ![](https://github.com/imatix/zguide/raw/master/images/fig18.png)
 
+## Missing Message Problem Solver
+![](https://github.com/imatix/zguide/raw/master/images/fig25.png)
 
 ## 참고자료
 - [Euro PyCON 2011 발표자료](http://www.slideshare.net/fcrippa/europycon2011-implementing-distributed-application-using-zeromq)
