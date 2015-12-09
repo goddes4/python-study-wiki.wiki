@@ -381,8 +381,13 @@ while True:
 ```
 
 ## 그밖에 메시지 패턴
+### Extended Pub-Sub
+![](https://github.com/imatix/zguide/raw/master/images/fig12.png)
+![](https://github.com/imatix/zguide/raw/master/images/fig13.png)
+### Extended Request-Reply
 ![](https://github.com/imatix/zguide/raw/master/images/fig15.png)
 ![](https://github.com/imatix/zguide/raw/master/images/fig17.png)
+### Pub-Sub Forwarder Proxy
 ![](https://github.com/imatix/zguide/raw/master/images/fig18.png)
 
 
