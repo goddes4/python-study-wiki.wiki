@@ -15,7 +15,8 @@
 
 ```
 server 가 bind() 하지 않은 상태에서 client 가 connect() 하고 메시지를 송신하더라도 queuing 후에 처리된다.
-(메시지 전송 이후에 close() or disconnect() 하더라도 나중에 서버가 bind() 이후에 데이터가 전달됨)
+(메시지 전송 이후에 close() 하더라도 나중에 서버가 bind() 이후에 데이터가 전달됨,
+ close() 이후에 데이터 전송을 원하지 않으면 `socket.setsockopt(zmq.LINGER, 0)` 설정)
 
 (connect)(3)PUSH-PULL(1)(bind)
 PUSH-1 에서 3번 전송, PUSH-2 에서 3번 전송, 서버 bind() 순으로 진행 할 때 메시지는 PUSH-1, PUSH-2 한번씩 번갈아 처리한다.
