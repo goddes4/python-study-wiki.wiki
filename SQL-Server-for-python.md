@@ -54,7 +54,7 @@ GO
 ## SQL Server 접속
 ```python
 import pymssql
-conn = pymssql.connect(server='localhost', user='sa', password='xoduddl2', database='naisdb')
+conn = pymssql.connect(server='localhost', user='sa', password='1234', database='dbname')
 cursor = conn.cursor()  
 cursor.execute("SELECT * FROM dbo.TB_NA_FD_GM_GOOD")
 row = cursor.fetchone()  
