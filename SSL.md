@@ -7,7 +7,7 @@ openssl enc -d -des3 -in ciphertext.bin -out plaintext2.txt
 ```
 
 ## 공개키
-- 키가 2개 (A 키로 암호화 B 키로 복호화)
+- 키가 2개 (A 키로 암호화 B 키로 복호화 or B 키로 암호화 A 키로 복호화)
 - private key, public key
 - public key 는 누구나 다운로드 가능 (암호화에 사용)
 - private key 복호화에 사용
