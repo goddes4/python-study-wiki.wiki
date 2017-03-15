@@ -424,7 +424,7 @@ while True:
         message = backend.recv_multipart()
         frontend.send_multipart(message)
 ```
-#### Same as request-reply broker but using QUEUE device
+#### Same as request-reply broker but using zmq.proxy
 ```py
 import zmq
 
@@ -441,7 +441,7 @@ def main():
     backend  = context.socket(zmq.DEALER)
     backend.bind("tcp://*:5560")
 
-    zmq.device(zmq.QUEUE, frontend, backend)
+    zmq.proxy(frontend, backend)
 
     # We never get here…
     frontend.close()
