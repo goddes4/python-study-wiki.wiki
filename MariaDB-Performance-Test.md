@@ -66,3 +66,26 @@ print('diff time : ', diff_time)
     # SELECT  * FROM t_product INTO OUTFILE '/tmp/test.csv'
     # LOAD DATA INFILE '/tmp/test.csv' INTO TABLE t_product FIELDS TERMINATED BY ',';
     결과 : 1000만건 107.07초
+
+#### 레코드 수 조회
+    # SELECT COUNT(*) FROM 테이블
+    MyISAM 은 테이블별 레코드수를 기억하고 있어서 빠름
+    innoDB 는 느림 (트리거를 이용한 카운트 테이블 고려)
+
+#### 레코드 있는지만 체크 할경우
+    # SELECT 1 FROM 테이블 LIMIT 1
+
+#### 카운트 테이블 (트리거 사용)
+    # CREATE TABLE t_product_cnt (cnt INT UNSIGNED NOT NULL);
+    # INSERT INTO t_product_cnt VALUES (0);
+
+    # DELIMITER |
+    # CREATE TRIGGER t_product_insert AFTER INSERT ON t_product FOR EACH ROW BEGIN
+       UPDATE t_product_cnt  SET cnt=cnt+1;
+    END|
+
+    # CREATE TRIGGER t_product_delete AFTER DELETE ON t_product FOR EACH ROW BEGIN
+       UPDATE t_product_cnt SET cnt=cnt-1;
+    END|
+
+    # DELIMITER ;
