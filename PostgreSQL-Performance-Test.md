@@ -23,7 +23,9 @@ conn = psycopg2.connect(dbname='test', user='postgres', host='localhost', passwo
 cur = conn.cursor()
 cur_time = time.time()
 
-cur.executemany('INSERT INTO t_product (pr_code, layout_id, pr_info, page, nfc, last_modified) VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (pr_code) DO UPDATE SET layout_id=%s, pr_info=%s, page=%s, nfc=%s, last_modified=%s', p_list)
+cur.executemany('INSERT INTO t_product (pr_code, layout_id, pr_info, page, nfc, last_modified) '
+                'VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (pr_code) '
+                'DO UPDATE SET layout_id=%s, pr_info=%s, page=%s, nfc=%s, last_modified=%s', p_list)
 diff_time = time.time() - cur_time
 
 print('diff time : ', diff_time)
@@ -59,7 +61,7 @@ conn.close()
 #### 접속된 사용자 확인
     SELECT datname, usename, client_addr, client_port, application_name FROM pg_stat_activity;
 
-#### 100만건 테스트 데이터 테이블 생성
+#### 1000만건 테스트 데이터 테이블 생성
     CREATE TABLE t AS 
         SELECT
             gs as idx,
