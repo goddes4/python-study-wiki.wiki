@@ -1,3 +1,37 @@
+#### Python Connector 설치
+    # pip install psycopg2
+
+#### 테스트 코드
+```py
+import psycopg2
+import time
+
+p_list = []
+current_time = time.time()
+for i in range(100000):
+    p_list.append(
+        (
+            "Joshuaxx{}".format(i), "layoutyy{}".format(i),
+            "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890",
+            "12345678901234567890123456789012345678901234567890", "nfc", current_time,
+            "layoutkkk{}".format(i),
+            "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890",
+            "12345678901234567890123456789012345678901234567890", "nfc", current_time
+        ))
+
+conn = psycopg2.connect(dbname='test', user='postgres', host='localhost', password='rainus!@#')
+cur = conn.cursor()
+cur_time = time.time()
+
+cur.executemany('INSERT INTO t_product (pr_code, layout_id, pr_info, page, nfc, last_modified) VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (pr_code) DO UPDATE SET layout_id=%s, pr_info=%s, page=%s, nfc=%s, last_modified=%s', p_list)
+diff_time = time.time() - cur_time
+
+print('diff time : ', diff_time)
+cur.close()
+conn.commit()
+conn.close()
+```
+
 #### 10만개 데이터 입력
 
     insert = 7.5s
