@@ -65,4 +65,4 @@ print('diff time : ', diff_time)
 #### 파일 입력 및 출력 (/tmp 에서 수행)
     # SELECT  * FROM t_product INTO OUTFILE '/tmp/test.csv'
     # LOAD DATA INFILE '/tmp/test.csv' INTO TABLE t_product FIELDS TERMINATED BY ',';
-    결과 : 1000만건 140.23초
+    결과 : 1000만건 107.07초
