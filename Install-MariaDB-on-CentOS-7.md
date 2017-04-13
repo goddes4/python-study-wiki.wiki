@@ -7,12 +7,12 @@
     gpgcheck=1' > /etc/yum.repos.d/MariaDB.repo
 
 #### 설치
-    #yum install MariaDB-server
+    # yum install MariaDB-server
 
 #### 서비스 등록
-    #systemctl start mariadb
-    #systemctl enable mariadb
-    #systemctl status mariadb
+    # systemctl start mariadb
+    # systemctl enable mariadb
+    # systemctl status mariadb
 
 #### 비밀번호 설정
-    #mysql_secure_installation
+    # mysql_secure_installation
