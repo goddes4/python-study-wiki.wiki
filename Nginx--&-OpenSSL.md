@@ -20,3 +20,22 @@ server {
 	ssl_certificate_key /etc/nginx/ssl/nginx.key;
 }
 ```
+
+### Chrome 브라우저에서 ERR_CERT_COMMON_NAME_INVALID 오류나는 경우
+![](https://drive.google.com/open?id=0B6aMV4vLhaa2NG11RUdoOWJzUkE)
+```sh
+openssl req \
+    -newkey rsa:2048 \
+    -x509 \
+    -nodes \
+    -keyout server.key \
+    -new \
+    -out server.crt \
+    -subj /CN=eslserver.biz \
+    -reqexts SAN \
+    -extensions SAN \
+    -config <(cat /usr/lib/ssl/openssl.cnf \
+        <(printf '[SAN]\nsubjectAltName=DNS:eslserver.biz')) \
+    -sha256 \
+    -days 3650
+```
